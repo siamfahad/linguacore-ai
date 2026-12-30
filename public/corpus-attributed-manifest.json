@@ -1,0 +1,90 @@
+{
+  "license": "CC-BY-2.0-FR",
+  "terms": "https://tatoeba.org/en/terms_of_use",
+  "total": 30000,
+  "directions": {
+    "en-es": 1000,
+    "en-fr": 1000,
+    "en-pl": 1000,
+    "en-ru": 1000,
+    "en-uk": 1000,
+    "es-en": 1000,
+    "es-fr": 1000,
+    "es-pl": 1000,
+    "es-ru": 1000,
+    "es-uk": 1000,
+    "fr-en": 1000,
+    "fr-es": 1000,
+    "fr-pl": 1000,
+    "fr-ru": 1000,
+    "fr-uk": 1000,
+    "pl-en": 1000,
+    "pl-es": 1000,
+    "pl-fr": 1000,
+    "pl-ru": 1000,
+    "pl-uk": 1000,
+    "ru-en": 1000,
+    "ru-es": 1000,
+    "ru-fr": 1000,
+    "ru-pl": 1000,
+    "ru-uk": 1000,
+    "uk-en": 1000,
+    "uk-es": 1000,
+    "uk-fr": 1000,
+    "uk-pl": 1000,
+    "uk-ru": 1000
+  },
+  "splits": {
+    "train": 26886,
+    "heldout": 3114
+  },
+  "starter": 300,
+  "available_undirected_links": {
+    "fr-ru": 456686,
+    "es-ru": 132374,
+    "en-ru": 813561,
+    "ru-uk": 22767,
+    "en-fr": 424053,
+    "en-es": 267231,
+    "en-pl": 78162,
+    "en-uk": 203809,
+    "es-fr": 59599,
+    "es-uk": 24385,
+    "es-pl": 11168,
+    "fr-uk": 31567,
+    "fr-pl": 5135,
+    "pl-ru": 8895,
+    "pl-uk": 10262
+  },
+  "archives": {
+    "eng_sentences_detailed.tsv.bz2": {
+      "sha256": "5f86db739866d0b2950a3fe91bf8d1070843f5c1f9eaf8378eeb84c8877782f4",
+      "bytes": 35065217
+    },
+    "rus_sentences_detailed.tsv.bz2": {
+      "sha256": "cfdecc586e863919f49cbcb641e7a34a8b7943fe5403767130be37a58464deca",
+      "bytes": 23911649
+    },
+    "ukr_sentences_detailed.tsv.bz2": {
+      "sha256": "3a1c3e24072ae5dca064c4ea04a7405cbc63a77a9e2d95ca8a3ae2ce9745b037",
+      "bytes": 3087490
+    },
+    "pol_sentences_detailed.tsv.bz2": {
+      "sha256": "ad981b5cbd2b11bc06c03a371c177010a28118c11f09c68818e335e285df9f75",
+      "bytes": 2685429
+    },
+    "spa_sentences_detailed.tsv.bz2": {
+      "sha256": "00d60002d7885a77d2d1ff042c8188384e7e6d7b65b80c07e62e917de0804fbf",
+      "bytes": 9561386
+    },
+    "fra_sentences_detailed.tsv.bz2": {
+      "sha256": "7888d4195085d25702cd2a0124e614a25ea5d6f33d449fa28b3c765f27dc4fb3",
+      "bytes": 14993108
+    },
+    "links.tar.bz2": {
+      "sha256": "da511513c95de6f2764e02c4d205df3ba7d233c85fca8bc38cb30aca2cc1e105",
+      "bytes": 151397481
+    }
+  },
+  "description": "Attributed Tatoeba sentence links sampled deterministically per language pair. Each row retains both contributor names, original sentence URLs and license. No human verification by LinguaCore."
+}
