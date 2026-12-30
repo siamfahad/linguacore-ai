@@ -1,6 +1,7 @@
 import {pipeline,env} from '@huggingface/transformers'
 import {MODELS,validate,normalizeText,refinementPrompt,acceptRefinement} from './core.mjs'
 import {OPUS} from './opus-models.mjs'
+import {routeFor,sentences,checks,segmentDocument} from './language.mjs'
 export function createEngine({device='wasm',localPath,progress=()=>{}}={}){
  if(localPath){env.localModelPath=localPath;env.allowLocalModels=true;env.allowRemoteModels=false}
  else {env.allowLocalModels=false;env.allowRemoteModels=true;if(typeof window!=='undefined'||typeof self!=='undefined')env.useBrowserCache=true}
@@ -18,7 +19,7 @@ export function createEngine({device='wasm',localPath,progress=()=>{}}={}){
   const t=await get(key,spec)
   const content=(spec.prefix??'')+text
   const ids=await t.tokenizer(content)
-  if(ids.input_ids.dims.at(-1)>480)throw Error('A paragraph is too long for this model. Split it into shorter paragraphs.')
+  if(ids.input_ids.dims.at(-1)>480){if(text.length<80)throw Error('Input exceeds the model token limit.');const pieces=segmentDocument(text,source,Math.max(100,Math.floor(text.length/2)));if(pieces.length<2)throw Error('Input exceeds the model token limit.');const translated=[];for(const piece of pieces)translated.push(await leg(piece,source,target,key,spec));return translated.join(' ')}
   const out=await t(content,{...(key==='translation'?{src_lang:source,tgt_lang:target}:{}),max_new_tokens:512,num_beams:3,do_sample:false})
   const translated=out[0]?.translation_text?.trim()
   if(!translated)throw Error('Model returned empty output.')
@@ -26,15 +27,14 @@ export function createEngine({device='wasm',localPath,progress=()=>{}}={}){
  }
  async function translate(request){
   const input=validate(request),started=performance.now(),normalized=input.correct?normalizeText(input.text,input.source):input.text
-  const pair=input.source+'-'+input.target
-  const pivot=[input.source+'-en','en-'+input.target]
-  const route=OPUS[pair]?[pair]:pivot.every(p=>OPUS[p])?pivot:['translation']
+  const route=routeFor(input.source,input.target)
   const specs=route.map(k=>OPUS[k]??MODELS.translation)
-  const results=[]
+  const results=[];let retries=0
+  async function run(s){for(let i=0;i<route.length;i++){const k=route[i];const [a,b]=k==='translation'?[input.source,input.target]:k.split('-');s=await leg(s,a,b,k,specs[i])}return s}
   for(const paragraph of normalized.split(/\n\s*\n/)){
-   let s=paragraph
-   for(let i=0;i<route.length;i++){const k=route[i];const [a,b]=k==='translation'?[input.source,input.target]:k.split('-');s=await leg(s,a,b,k,specs[i])}
-   results.push(s)
+   let output=await run(paragraph);const bits=sentences(paragraph,input.source)
+   if(bits.length>1&&sentences(output,input.target).length<bits.length){const fixed=[];for(const bit of bits)fixed.push(await run(bit));const candidate=fixed.join(' ');if(sentences(candidate,input.target).length>sentences(output,input.target).length){output=candidate;retries++}}
+   results.push(output)
   }
   const baseline=results.join('\n\n');let suggestion=null,refinement='not requested'
   if(input.refine){
@@ -43,8 +43,9 @@ export function createEngine({device='wasm',localPath,progress=()=>{}}={}){
     if(scriptOK&&acceptRefinement(baseline,candidate.trim())){suggestion=candidate.trim();refinement='experimental suggestion; review meaning'}else refinement='rejected by basic preservation checks'
    }catch(err){refinement='unavailable; original neural translation retained';progress({status:'refinement-error',message:String(err)})}
   }
-  return {text:baseline,baseline,suggestion,normalized,source:input.source,target:input.target,model:specs.map(s=>s.id).join(' → '),route,refinement,device:actualDevice,elapsedMs:Math.round(performance.now()-started)}
+  return {text:baseline,baseline,suggestion,normalized,source:input.source,target:input.target,model:specs.map(s=>s.id).join(' → '),route,refinement,retries,warnings:checks(normalized,baseline,input.source,input.target),device:actualDevice,elapsedMs:Math.round(performance.now()-started)}
  }
  async function dispose(){for(const p of cache.values())try{await(await p).dispose()}catch{};cache.clear()}
- return {translate,dispose}
+ async function warmup(source,target){const route=routeFor(source,target);for(const k of route)await get(k,OPUS[k]??MODELS.translation);return {ready:true,route}}
+ return {translate,dispose,warmup}
 }

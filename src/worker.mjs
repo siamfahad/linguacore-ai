@@ -5,7 +5,7 @@ self.onmessage=async({data})=>{
  busy=true;activeId=data.id
  try{
   if(!engine||device!==data.device){await engine?.dispose();device=data.device;engine=createEngine({device,progress:p=>self.postMessage({type:'progress',id:activeId,...p})})}
-  const result=await engine.translate(data.request)
+  const result=data.action==='warmup'?await engine.warmup(data.request.source,data.request.target):await engine.translate(data.request)
   self.postMessage({id:data.id,type:'result',result})
  }catch(e){self.postMessage({id:data.id,type:'error',message:e?.message??String(e)})}finally{busy=false}
 }
