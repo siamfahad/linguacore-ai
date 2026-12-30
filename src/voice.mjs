@@ -15,3 +15,34 @@ export function listen({language,localOnly=false,onText,onInterim,onEnd,onError}
  r.onerror=e=>onError(e.error==='not-allowed'?'Microphone permission denied. Enable it in browser settings.':e.error==='language-not-supported'?'This language is unavailable for speech recognition on your device.':e.error==='no-speech'?'No speech detected. Try again.':'Speech recognition: '+e.error)
  r.onend=()=>{if(final.trim())onText(final.trim());else if(previous.trim())onInterim(previous.trim());onEnd()};r.start();return r
 }
+
+// Private local Whisper fallback. Audio remains in browser memory and is never uploaded.
+export function listenLocal({language,onText,onEnd,onError,onStatus}){
+ if(!globalThis.navigator?.mediaDevices?.getUserMedia||!globalThis.MediaRecorder||!globalThis.AudioContext)throw Error('Local microphone capture is unavailable. Try a current browser or keyboard dictation.')
+ let stream,recorder,worker,timer,aborted=false,ended=false
+ const parts=[]
+ const session={finished:false,stop(){if(recorder?.state==='recording')recorder.stop();else if(!recorder)session.abort()},abort(){aborted=true;if(recorder?.state==='recording')recorder.stop();finish()}}
+ function finish(){if(ended)return;ended=true;session.finished=true;clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());worker?.terminate();onEnd()}
+ function fail(e){if(!aborted)onError(e?.message??String(e));finish()}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{
+  stream=s;if(aborted){s.getTracks().forEach(t=>t.stop());return}
+  recorder=new MediaRecorder(s);recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+  recorder.onerror=e=>fail(e.error)
+  recorder.onstop=async()=>{
+   clearTimeout(timer);stream.getTracks().forEach(t=>t.stop());if(aborted)return
+   if(!parts.length){fail(Error('No speech recorded.'));return}
+   try{
+    onStatus('Preparing private speech recognition…')
+    const ctx=new AudioContext();let audio
+    try{const decoded=await ctx.decodeAudioData(await new Blob(parts,{type:recorder.mimeType}).arrayBuffer());if(decoded.duration<.35)throw Error('Recording too short.');const offline=new OfflineAudioContext(1,Math.ceil(decoded.duration*16000),16000);const src=offline.createBufferSource();src.buffer=decoded;src.connect(offline.destination);src.start();audio=(await offline.startRendering()).getChannelData(0)}finally{await ctx.close()}
+    if(aborted)return
+    worker=new Worker(new URL('./asr.worker.mjs',import.meta.url),{type:'module'})
+    worker.onerror=e=>fail(Error(e.message||'Local speech model failed to initialize.'))
+    worker.onmessage=({data})=>{if(aborted)return;if(data.kind==='progress'&&data.status==='progress')onStatus('Downloading private speech model… '+Math.round(data.progress??0)+'%');if(data.kind==='transcribing')onStatus('Transcribing your speech locally…');if(data.kind==='error')fail(Error(data.message));if(data.kind==='result'){session.finished=true;if(data.text)onText(data.text);else onError('No speech recognized. Try again.');finish()}}
+    worker.postMessage({audio,language},[audio.buffer])
+   }catch(e){fail(e)}
+  }
+  recorder.start();onStatus('Recording privately. Tap stop when finished (30 seconds max).');timer=setTimeout(()=>session.stop(),30000)
+ }).catch(fail)
+ return session
+}

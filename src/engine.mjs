@@ -1,5 +1,6 @@
 import {pipeline,env} from '@huggingface/transformers'
 import {MODELS,validate,normalizeText,refinementPrompt,acceptRefinement} from './core.mjs'
+import {normalizeForInference,outputProblem} from './detect.mjs'
 import {OPUS} from './opus-models.mjs'
 import {routeFor,sentences,checks,segmentDocument} from './language.mjs'
 export function createEngine({device='wasm',localPath,progress=()=>{}}={}){
@@ -26,14 +27,17 @@ export function createEngine({device='wasm',localPath,progress=()=>{}}={}){
   return translated
  }
  async function translate(request){
-  const input=validate(request),started=performance.now(),normalized=input.correct?normalizeText(input.text,input.source):input.text
+  const input=validate(request),started=performance.now(),normalized=normalizeForInference(input.correct?normalizeText(input.text,input.source):input.text,input.source)
   const route=routeFor(input.source,input.target)
   const specs=route.map(k=>OPUS[k]??MODELS.translation)
   const results=[];let retries=0
   async function run(s){for(let i=0;i<route.length;i++){const k=route[i];const [a,b]=k==='translation'?[input.source,input.target]:k.split('-');s=await leg(s,a,b,k,specs[i])}return s}
   for(const paragraph of normalized.split(/\n\s*\n/)){
-   let output=await run(paragraph);const bits=sentences(paragraph,input.source)
-   if(bits.length>1&&sentences(output,input.target).length<bits.length){const fixed=[];for(const bit of bits)fixed.push(await run(bit));const candidate=fixed.join(' ');if(sentences(candidate,input.target).length>sentences(output,input.target).length){output=candidate;retries++}}
+   let output=await run(paragraph);const bad=outputProblem(output,input.target)
+   if(bad&&route[0]!=='translation'){output=await leg(paragraph,input.source,input.target,'translation',MODELS.translation);retries++}
+   const remaining=outputProblem(output,input.target);if(remaining)throw Error(remaining+' Try checking the source language or rephrasing.')
+   const bits=sentences(paragraph,input.source)
+   if(bits.length>1&&sentences(output,input.target).length<bits.length){const fixed=[];for(const bit of bits)fixed.push(await run(bit));const candidate=fixed.join(' ');if(!outputProblem(candidate,input.target)&&sentences(candidate,input.target).length>sentences(output,input.target).length){output=candidate;retries++}}
    results.push(output)
   }
   const baseline=results.join('\n\n');let suggestion=null,refinement='not requested'

@@ -1,0 +1,111 @@
+{
+  "method": "Actual q8 ONNX CPU outputs for reported inputs and related cases; no automated semantic accuracy guarantee.",
+  "results": [
+    {
+      "input": "Hey",
+      "selected": "en",
+      "target": "ru",
+      "detected": "en",
+      "actualTarget": "ru",
+      "normalized": "Hi",
+      "output": "Привет.",
+      "route": [
+        "en-ru"
+      ],
+      "elapsedMs": 3828
+    },
+    {
+      "input": "Privet",
+      "selected": "ru",
+      "target": "en",
+      "detected": "ru",
+      "actualTarget": "en",
+      "normalized": "Привет",
+      "output": "Hey.",
+      "route": [
+        "ru-en"
+      ],
+      "elapsedMs": 5417
+    },
+    {
+      "input": "how are you",
+      "selected": "ru",
+      "target": "en",
+      "detected": "en",
+      "actualTarget": "ru",
+      "normalized": "How are you",
+      "output": "Как ты?",
+      "route": [
+        "en-ru"
+      ],
+      "elapsedMs": 462
+    },
+    {
+      "input": "Kak dela?",
+      "selected": "ru",
+      "target": "en",
+      "detected": "ru",
+      "actualTarget": "en",
+      "normalized": "Как дела?",
+      "output": "How are you?",
+      "route": [
+        "ru-en"
+      ],
+      "elapsedMs": 607
+    },
+    {
+      "input": "I really miss you",
+      "selected": "ru",
+      "target": "en",
+      "detected": "en",
+      "actualTarget": "ru",
+      "normalized": "I really miss you",
+      "output": "Я очень скучаю по тебе.",
+      "route": [
+        "en-ru"
+      ],
+      "elapsedMs": 996
+    },
+    {
+      "input": "Я тебя люблю",
+      "selected": "ru",
+      "target": "en",
+      "detected": "ru",
+      "actualTarget": "en",
+      "normalized": "Я тебя люблю",
+      "output": "I love you.",
+      "route": [
+        "ru-en"
+      ],
+      "elapsedMs": 432
+    },
+    {
+      "input": "Bonjour",
+      "selected": "en",
+      "target": "ru",
+      "detected": "fr",
+      "actualTarget": "ru",
+      "normalized": "Bonjour",
+      "output": "Привет.",
+      "route": [
+        "fr-en",
+        "en-ru"
+      ],
+      "elapsedMs": 7915
+    },
+    {
+      "input": "Hola",
+      "selected": "en",
+      "target": "ru",
+      "detected": "es",
+      "actualTarget": "ru",
+      "normalized": "Hola",
+      "output": "Привет.",
+      "route": [
+        "es-en",
+        "en-ru"
+      ],
+      "elapsedMs": 5184
+    }
+  ]
+}

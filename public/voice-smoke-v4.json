@@ -1,0 +1,6 @@
+{
+  "method": "Actual local ONNX CPU inference on generated English synthetic speech; not a live microphone or multilingual quality test.",
+  "reference": "Hello. How are you today?",
+  "result": " Hello, how are you today?",
+  "elapsedMs": 5908
+}
