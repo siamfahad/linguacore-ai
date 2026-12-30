@@ -17,10 +17,10 @@ def prepare(path, seed=42):
         key = (a,b,x)
         if key in seen: continue
         seen.add(key)
-        rows.append(dict(source=a,target=b,input=x,output=y))
+        rows.append(dict(source=a,target=b,input=x,output=y,group=r.get("group")))
     groups = {}
     for r in rows:
-        key=(r["source"]," ".join(r["input"].casefold().split()))
+        key=("linked",str(r["group"])) if r.get("group") is not None else (r["source"]," ".join(r["input"].casefold().split()))
         groups.setdefault(key,[]).append(r)
     if len(rows)<20 or len(groups)<10: raise ValueError("At least 20 verified pairs and 10 unique source texts required; more is strongly recommended.")
     keys = list(groups); random.Random(seed).shuffle(keys)
@@ -42,9 +42,16 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("dataset");p.add_argument("--out",default="training-output")
     p.add_argument("--prepare-only",action="store_true");p.add_argument("--ep",type=int,default=2)
-    p.add_argument("--seed",type=int,default=42);p.add_argument("--cpu",action="store_true")
+    p.add_argument("--seed",type=int,default=42);p.add_argument("--cpu",action="store_true");p.add_argument("--base",default=BASE);p.add_argument("--heldout",help="Separate pre-split held-out JSONL. Never train on this file.")
     args=p.parse_args()
     train,test=prepare(args.dataset,args.seed)
+    if args.heldout:
+        train=train+test;test=[json.loads(line) for line in pathlib.Path(args.heldout).read_text(encoding="utf8").splitlines() if line.strip()]
+        if not test:raise ValueError("Empty held-out set")
+        group_ids={r.get("group") for r in train if r.get("group") is not None}
+        if any(r.get("group") in group_ids for r in test):raise ValueError("Linked-group train/test leakage")
+        keys={(r["source"],r["input"].strip().casefold()) for r in train}
+        if any((r["source"],r["input"].strip().casefold()) in keys for r in test):raise ValueError("Source train/test leakage")
     print(json.dumps({"train_pairs":len(train),"held_out_pairs":len(test),"training_performed":False}))
     if args.prepare_only:return
     import torch
@@ -53,8 +60,8 @@ def main():
     torch.manual_seed(args.seed)
     rng=random.Random(args.seed)
     device="cpu" if args.cpu or not torch.cuda.is_available() else "cuda"
-    tok=M2M100Tokenizer.from_pretrained(BASE)
-    base=M2M100ForConditionalGeneration.from_pretrained(BASE).to(device)
+    tok=M2M100Tokenizer.from_pretrained(args.base)
+    base=M2M100ForConditionalGeneration.from_pretrained(args.base).to(device)
     def tensors(r):
         tok.src_lang=r["source"];tok.tgt_lang=r["target"]
         x=tok(r["input"],return_tensors="pt")

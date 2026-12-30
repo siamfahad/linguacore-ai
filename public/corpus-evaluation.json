@@ -1,0 +1,90 @@
+{
+  "dataset": "Tatoeba CC0 linked-group held-out sample",
+  "method": "Real deployed routing model outputs. Not used in the new corpus training set; pretraining overlap is unknown. Character F2 is overlap, not human accuracy.",
+  "results": [
+    {
+      "source": "uk",
+      "target": "ru",
+      "input": "Оксанка сховалася на горищі.",
+      "output": "Оксанка спряталась на чердаке.",
+      "license": "CC0-1.0",
+      "source_id": 7788307,
+      "target_id": 7788310,
+      "dataset": "Tatoeba CC0",
+      "group": 7788307,
+      "actual": "Окса спрятался на чердаке.",
+      "chrF": 60.7,
+      "elapsedMs": 8129
+    },
+    {
+      "source": "ru",
+      "target": "uk",
+      "input": "Оксанка спряталась на чердаке.",
+      "output": "Оксанка сховалася на горищі.",
+      "license": "CC0-1.0",
+      "source_id": 7788310,
+      "target_id": 7788307,
+      "dataset": "Tatoeba CC0",
+      "group": 7788307,
+      "actual": "Оксана ховалася на горищі.",
+      "chrF": 76.9,
+      "elapsedMs": 10488
+    },
+    {
+      "source": "en",
+      "target": "fr",
+      "input": "I'll get you some milk.",
+      "output": "Je vais vous ramener du lait.",
+      "license": "CC0-1.0",
+      "source_id": 9006980,
+      "target_id": 9007153,
+      "dataset": "Tatoeba CC0",
+      "group": 9006980,
+      "actual": "Je vais te chercher du lait.",
+      "chrF": 47.4,
+      "elapsedMs": 6959
+    },
+    {
+      "source": "fr",
+      "target": "en",
+      "input": "Je vais vous ramener du lait.",
+      "output": "I'll get you some milk.",
+      "license": "CC0-1.0",
+      "source_id": 9007153,
+      "target_id": 9006980,
+      "dataset": "Tatoeba CC0",
+      "group": 9006980,
+      "actual": "I'll get you some milk.",
+      "chrF": 100,
+      "elapsedMs": 5235
+    },
+    {
+      "source": "en",
+      "target": "ru",
+      "input": "Does this film have French subtitles?",
+      "output": "У этого фильма есть французские субтитры?",
+      "license": "CC0-1.0",
+      "source_id": 10289785,
+      "target_id": 10289792,
+      "dataset": "Tatoeba CC0",
+      "group": 10289785,
+      "actual": "У этого фильма есть французские субтитра?",
+      "chrF": 94.5,
+      "elapsedMs": 6140
+    },
+    {
+      "source": "ru",
+      "target": "en",
+      "input": "У этого фильма есть французские субтитры?",
+      "output": "Does this film have French subtitles?",
+      "license": "CC0-1.0",
+      "source_id": 10289792,
+      "target_id": 10289785,
+      "dataset": "Tatoeba CC0",
+      "group": 10289785,
+      "actual": "Does this movie have French subtitles?",
+      "chrF": 78.1,
+      "elapsedMs": 6644
+    }
+  ]
+}

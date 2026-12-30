@@ -1,0 +1,49 @@
+{
+  "description": "Real aligned Tatoeba sentences where both texts are individually present in the CC0 archive. Filtered to the six supported languages; duplicate pairs removed and linked groups held out deterministically. Public training data is not automatically approved memory.",
+  "source": "https://tatoeba.org/en/downloads",
+  "license": "CC0-1.0",
+  "total": 336,
+  "directions": {
+    "en-fr": 78,
+    "en-ru": 30,
+    "en-uk": 2,
+    "es-fr": 1,
+    "fr-en": 78,
+    "fr-es": 1,
+    "fr-ru": 1,
+    "ru-en": 30,
+    "ru-fr": 1,
+    "ru-uk": 56,
+    "uk-en": 2,
+    "uk-ru": 56
+  },
+  "splits": {
+    "train": 320,
+    "heldout": 16
+  },
+  "starter": 56,
+  "starter_directions": {
+    "en-fr": 8,
+    "en-ru": 8,
+    "en-uk": 2,
+    "es-fr": 1,
+    "fr-en": 8,
+    "fr-es": 1,
+    "fr-ru": 1,
+    "ru-en": 8,
+    "ru-fr": 1,
+    "ru-uk": 8,
+    "uk-en": 2,
+    "uk-ru": 8
+  },
+  "archives": {
+    "sentences_CC0.tar.bz2": {
+      "sha256": "e3d9c1a27edafe352f4692ec3c58802b09723aaf7585b952f5e3582c6b15e2a9",
+      "bytes": 7964014
+    },
+    "links.tar.bz2": {
+      "sha256": "da511513c95de6f2764e02c4d205df3ba7d233c85fca8bc38cb30aca2cc1e105",
+      "bytes": 151397481
+    }
+  }
+}
