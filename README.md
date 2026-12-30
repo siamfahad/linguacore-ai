@@ -54,3 +54,11 @@ Browser SDK: import LinguaCoreClient from src/sdk.mjs using a Vite-compatible bu
 - Hugging Face Spaces free CPU hardware exists, but sleeps and current account eligibility/creation restrictions apply. [Overview](https://huggingface.co/docs/hub/spaces-overview)
 - Cloudflare Workers AI offers daily free allocation, not unlimited inference; model coverage and cost vary. [Pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/)
 - Self-host on existing hardware for independent REST inference; power/network cost and uptime are yours. No paid plan enabled; no paid inference endpoint connected. Public browser inference relies on visitor compute, internet, model host availability and cache; server availability is not guaranteed. No 24/7 zero-dollar cloud API is claimed.
+
+## Verified smoke tests
+- Actual production browser (WASM): English “I hope you are happy.” → Russian “Надеюсь, ты счастлива.”, 17.7 seconds including model load. The model assumed feminine gender, demonstrating the ambiguity limitation. WebGPU failed to acquire an adapter in this browser; WASM is the default.
+- Local real CPU REST test: English “I hope you are happy.” → French “J'espère que vous êtes heureux.”; /health, unauthorized request rejection, key creation, authenticated inference and revocation passed. Run `node scripts/api-smoke.mjs` with prefetched weights.
+
+Routed smoke benchmark: 30/30 directions returned model output without exceptions, mean character F2 60.6/100, median local CPU latency 5.78 s. Direct M2M100 baseline: 30/30, mean 61.9/100. The compact routed models reduce typical download size but did not improve mean score in this test; both produced omissions or meaning errors. These are real outputs and explicitly not production-grade quality validation.
+
+The second Qwen editor test also failed semantic preservation (it answered with an unrelated question instead of editing). Its output is preserved in the raw benchmark; the feature is optional, labelled unreliable, and never replaces the actual translation. The user should not rely on it to correct grammar faithfully.
