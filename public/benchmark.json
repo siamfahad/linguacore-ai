@@ -1,0 +1,101 @@
+{
+  "generatedAt": "2026-12-30T18:04:16.476Z",
+  "model": "Marian direct / English pivot / M2M100 fallback",
+  "variant": "q8 ONNX CPU",
+  "method": "Original two-sentence parallel reference; 30 directed pairs; character n-gram F2 approximation, not a human rating or a translation-quality guarantee.",
+  "results": [
+    {
+      "source": "en",
+      "target": "ru",
+      "input": "I miss you, but I hope you are happy. Please call me tomorrow.",
+      "reference": "Я скучаю по тебе, но надеюсь, что ты счастлив. Пожалуйста, позвони мне завтра.",
+      "output": "Я скучаю по тебе, но надеюсь, ты счастлива.",
+      "route": [
+        "en-ru"
+      ],
+      "model": "Xenova/opus-mt-en-ru",
+      "chrF": 51.1,
+      "elapsedMs": 4269
+    },
+    {
+      "source": "en",
+      "target": "uk",
+      "input": "I miss you, but I hope you are happy. Please call me tomorrow.",
+      "reference": "Я сумую за тобою, але сподіваюся, що ти щасливий. Будь ласка, зателефонуй мені завтра.",
+      "output": "Я сумую за тобою, але сподіваюся, що ти будеш щаслива. Будь ласка, зателефонуй мені завтра.",
+      "route": [
+        "en-uk"
+      ],
+      "model": "Xenova/opus-mt-en-uk",
+      "chrF": 88.9,
+      "elapsedMs": 2195
+    },
+    {
+      "source": "en",
+      "target": "pl",
+      "input": "I miss you, but I hope you are happy. Please call me tomorrow.",
+      "reference": "Tęsknię za tobą, ale mam nadzieję, że jesteś szczęśliwy. Proszę, zadzwoń do mnie jutro.",
+      "output": "Mam nadzieję, że będziecie szczęśliwi, ale niech mnie jutro zadzwoni.",
+      "route": [
+        "translation"
+      ],
+      "model": "Xenova/m2m100_418M",
+      "chrF": 45.5,
+      "elapsedMs": 13843
+    },
+    {
+      "source": "en",
+      "target": "es",
+      "input": "I miss you, but I hope you are happy. Please call me tomorrow.",
+      "reference": "Te echo de menos, pero espero que seas feliz. Por favor, llámame mañana.",
+      "output": "Te extraño, pero espero que seas feliz, por favor llámame mañana.",
+      "route": [
+        "en-es"
+      ],
+      "model": "Xenova/opus-mt-en-es",
+      "chrF": 68.4,
+      "elapsedMs": 4838
+    },
+    {
+      "source": "en",
+      "target": "fr",
+      "input": "I miss you, but I hope you are happy. Please call me tomorrow.",
+      "reference": "Tu me manques, mais j’espère que tu es heureux. Appelle-moi demain, s’il te plaît.",
+      "output": "Tu me manques, mais j'espère que tu es heureuse.",
+      "route": [
+        "en-fr"
+      ],
+      "model": "Xenova/opus-mt-en-fr",
+      "chrF": 51.7,
+      "elapsedMs": 3557
+    },
+    {
+      "source": "ru",
+      "target": "en",
+      "input": "Я скучаю по тебе, но надеюсь, что ты счастлив. Пожалуйста, позвони мне завтра.",
+      "reference": "I miss you, but I hope you are happy. Please call me tomorrow.",
+      "output": "I miss you, but I hope you're happy.",
+      "route": [
+        "ru-en"
+      ],
+      "model": "Xenova/opus-mt-ru-en",
+      "chrF": 52.9,
+      "elapsedMs": 3375
+    },
+    {
+      "source": "ru",
+      "target": "uk",
+      "input": "Я скучаю по тебе, но надеюсь, что ты счастлив. Пожалуйста, позвони мне завтра.",
+      "reference": "Я сумую за тобою, але сподіваюся, що ти щасливий. Будь ласка, зателефонуй мені завтра.",
+      "output": "Я сумую за тобою, але сподіваюся, що ти щасливий.",
+      "route": [
+        "ru-en",
+        "en-uk"
+      ],
+      "model": "Xenova/opus-mt-ru-en → Xenova/opus-mt-en-uk",
+      "chrF": 60,
+      "elapsedMs": 4249
+    }
+  ],
+  "refinement": null
+}

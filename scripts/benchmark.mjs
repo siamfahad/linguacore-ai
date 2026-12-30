@@ -1,0 +1,11 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import {createEngine} from '../src/engine.mjs'
+import {LANGUAGES,charF,MODELS} from '../src/core.mjs'
+const samples={en:'I miss you, but I hope you are happy. Please call me tomorrow.',ru:'Я скучаю по тебе, но надеюсь, что ты счастлив. Пожалуйста, позвони мне завтра.',uk:'Я сумую за тобою, але сподіваюся, що ти щасливий. Будь ласка, зателефонуй мені завтра.',pl:'Tęsknię za tobą, ale mam nadzieję, że jesteś szczęśliwy. Proszę, zadzwoń do mnie jutro.',es:'Te echo de menos, pero espero que seas feliz. Por favor, llámame mañana.',fr:'Tu me manques, mais j’espère que tu es heureux. Appelle-moi demain, s’il te plaît.'}
+// Original authored parallel evaluation references; not training data.
+const model=createEngine({device:'cpu',localPath:path.resolve('.models')+'/',progress:p=>{if(p.status==='ready')console.log('Ready',p.kind)}})
+fs.mkdirSync('public',{recursive:true});const report={generatedAt:new Date().toISOString(),model:'Marian direct / English pivot / M2M100 fallback',variant:'q8 ONNX CPU',method:'Original two-sentence parallel reference; 30 directed pairs; character n-gram F2 approximation, not a human rating or a translation-quality guarantee.',results:[],refinement:null}
+const save=()=>fs.writeFileSync('public/benchmark.json',JSON.stringify(report,null,2))
+for(const source of Object.keys(LANGUAGES))for(const target of Object.keys(LANGUAGES)){if(source===target)continue;try{const r=await model.translate({text:samples[source],source,target,correct:false});const record={source,target,input:samples[source],reference:samples[target],output:r.text,route:r.route,model:r.model,chrF:charF(samples[target],r.text),elapsedMs:r.elapsedMs};report.results.push(record);console.log(source,target,record.chrF,record.elapsedMs,r.text)}catch(e){report.results.push({source,target,error:String(e)});console.error(source,target,String(e))}save()}
+try{const input='idk how to explain u but when im with u all my stress goes away. i dont wanna lose u.';const r=await model.translate({text:input,source:'en',target:'ru',correct:true,refine:true,tone:'preserve'});report.refinement={input,...r};console.log('REFINEMENT',JSON.stringify(report.refinement))}catch(e){report.refinement={error:String(e)}}save();await model.dispose()
